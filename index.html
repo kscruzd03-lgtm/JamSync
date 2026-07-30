@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JamSync — Ensaya en vivo con tu banda desde cualquier lugar.">
+  <title>JamSync | Ensayo en vivo para bandas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true">♪</div>
+        <div>
+          <h1 class="sidebar__title">JamSync</h1>
+          <p class="sidebar__tagline">Ensayo en vivo</p>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navegación principal">
+        <button class="nav-btn nav-btn--active" data-view="dashboard" type="button">
+          <span class="nav-btn__icon" aria-hidden="true">▦</span>
+          Playlists
+        </button>
+        <button class="nav-btn" data-view="pricing" type="button">
+          <span class="nav-btn__icon" aria-hidden="true">★</span>
+          Planes
+        </button>
+      </nav>
+
+      <section class="sidebar__band" aria-label="Miembros de la banda">
+        <h2 class="sidebar__section-title">La Banda</h2>
+        <ul class="band-list" id="bandList"></ul>
+      </section>
+
+      <div class="sidebar__footer">
+        <div class="plan-badge" id="planBadge">Plan Gratis</div>
+        <button class="sidebar__toggle" id="sidebarToggle" type="button" aria-label="Alternar menú">
+          ☰
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <header class="topbar">
+        <button class="topbar__menu" id="mobileMenuBtn" type="button" aria-label="Abrir menú">☰</button>
+        <div class="topbar__search">
+          <input type="search" id="searchInput" placeholder="Buscar canciones..." aria-label="Buscar canciones">
+        </div>
+        <div class="topbar__user">
+          <span class="topbar__avatar" aria-hidden="true">TU</span>
+          <span class="topbar__name">Tú</span>
+        </div>
+      </header>
+
+      <!-- View: Dashboard -->
+      <section class="view view--active" id="view-dashboard" data-view="dashboard">
+        <div class="view-header">
+          <div>
+            <h2 class="view-header__title">Playlists de la banda</h2>
+            <p class="view-header__subtitle">Selecciona una canción y entra al ensayo en vivo.</p>
+          </div>
+          <div class="view-header__stats">
+            <div class="stat-pill">
+              <span class="stat-pill__value" id="statSongs">0</span>
+              <span class="stat-pill__label">Canciones</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-pill__value" id="statOnline">0</span>
+              <span class="stat-pill__label">En línea</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="playlist-grid" id="playlistGrid"></div>
+      </section>
+
+      <!-- View: Live Practice -->
+      <section class="view" id="view-practice" data-view="practice">
+        <div class="practice-header">
+          <button class="btn btn--ghost" id="backToDashboard" type="button">← Volver</button>
+          <div class="practice-header__info">
+            <h2 class="practice-header__title" id="practiceSongTitle">Canción</h2>
+            <p class="practice-header__meta" id="practiceSongMeta">Tempo · Tonalidad</p>
+          </div>
+          <div class="practice-timer" aria-live="polite">
+            <span class="practice-timer__label">Tiempo practicado</span>
+            <span class="practice-timer__value" id="practiceTimer">00:00:00</span>
+          </div>
+        </div>
+
+        <div class="practice-layout">
+          <div class="score-panel">
+            <div class="score-panel__toolbar">
+              <span class="score-panel__hint">Haz clic en la partitura para agregar notas o correcciones</span>
+              <button class="btn btn--ghost btn--sm" id="clearAnnotations" type="button">Limpiar notas</button>
+            </div>
+            <div class="score-viewer" id="scoreViewer" role="application" aria-label="Visor de partitura interactivo">
+              <div class="score-viewer__staff">
+                <div class="score-line"></div>
+                <div class="score-line"></div>
+                <div class="score-line"></div>
+                <div class="score-line"></div>
+                <div class="score-line"></div>
+              </div>
+              <div class="score-viewer__overlay" id="scoreOverlay"></div>
+            </div>
+          </div>
+
+          <aside class="metronome-panel">
+            <h3 class="metronome-panel__title">Metrónomo</h3>
+
+            <div class="metronome-pulse" id="metronomePulse" aria-hidden="true">
+              <div class="metronome-pulse__ring"></div>
+              <div class="metronome-pulse__core"></div>
+            </div>
+
+            <div class="metronome-bpm">
+              <button class="btn btn--icon" id="bpmDecrease" type="button" aria-label="Disminuir BPM">−</button>
+              <div class="metronome-bpm__display">
+                <span class="metronome-bpm__value" id="bpmValue">120</span>
+                <span class="metronome-bpm__unit">BPM</span>
+              </div>
+              <button class="btn btn--icon" id="bpmIncrease" type="button" aria-label="Aumentar BPM">+</button>
+            </div>
+
+            <input
+              type="range"
+              class="metronome-slider"
+              id="bpmSlider"
+              min="40"
+              max="240"
+              value="120"
+              aria-label="Control de BPM"
+            >
+
+            <button class="btn btn--primary btn--full" id="metronomeToggle" type="button">
+              Iniciar metrónomo
+            </button>
+
+            <div class="practice-actions">
+              <button class="btn btn--accent btn--full" id="savePractice" type="button">
+                Guardar sesión
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- View: Pricing -->
+      <section class="view" id="view-pricing" data-view="pricing">
+        <div class="view-header view-header--center">
+          <h2 class="view-header__title">Elige tu plan</h2>
+          <p class="view-header__subtitle">
+            Escala tu ensayo con salones virtuales, más miembros y herramientas PRO.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <div class="pricing-card__header">
+              <h3 class="pricing-card__name">Gratis</h3>
+              <p class="pricing-card__desc">Ideal para bandas que recién empiezan.</p>
+            </div>
+            <div class="pricing-card__price">
+              <span class="pricing-card__amount">$0</span>
+              <span class="pricing-card__period">/mes</span>
+            </div>
+            <ul class="pricing-card__features">
+              <li>Hasta 3 miembros en la banda</li>
+              <li>5 canciones en playlist</li>
+              <li>Metrónomo y partitura básica</li>
+              <li>Notas guardadas en local</li>
+            </ul>
+            <button class="btn btn--ghost btn--full" id="selectFreePlan" type="button">
+              Plan actual
+            </button>
+          </article>
+
+          <article class="pricing-card pricing-card--featured">
+            <div class="pricing-card__badge">Recomendado</div>
+            <div class="pricing-card__header">
+              <h3 class="pricing-card__name">PRO · Salones Virtuales</h3>
+              <p class="pricing-card__desc">Ensaya como si estuvieran en el mismo cuarto.</p>
+            </div>
+            <div class="pricing-card__price">
+              <span class="pricing-card__amount">$9.99</span>
+              <span class="pricing-card__period">/mes</span>
+            </div>
+            <ul class="pricing-card__features">
+              <li>Miembros ilimitados</li>
+              <li>Playlists ilimitadas</li>
+              <li>Salones virtuales con audio en vivo</li>
+              <li>Sincronización en la nube</li>
+              <li>Historial de ensayos y analíticas</li>
+            </ul>
+            <button class="btn btn--primary btn--full" id="activateProPlan" type="button">
+              Activar PRO — Simular pago
+            </button>
+          </article>
+        </div>
+
+        <div class="payment-modal" id="paymentModal" hidden>
+          <div class="payment-modal__backdrop" id="paymentBackdrop"></div>
+          <div class="payment-modal__content" role="dialog" aria-labelledby="paymentTitle" aria-modal="true">
+            <h3 id="paymentTitle">Confirmar suscripción PRO</h3>
+            <p class="payment-modal__text">
+              Estás a punto de activar <strong>JamSync PRO · Salones Virtuales</strong> por $9.99/mes.
+              Esta es una simulación de pago para el MVP.
+            </p>
+            <div class="payment-form">
+              <label>
+                Nombre en la tarjeta
+                <input type="text" id="cardName" placeholder="Tu nombre" autocomplete="cc-name">
+              </label>
+              <label>
+                Número de tarjeta
+                <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19" inputmode="numeric">
+              </label>
+              <div class="payment-form__row">
+                <label>
+                  Vencimiento
+                  <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5">
+                </label>
+                <label>
+                  CVC
+                  <input type="text" id="cardCvc" placeholder="123" maxlength="4" inputmode="numeric">
+                </label>
+              </div>
+            </div>
+            <div class="payment-modal__actions">
+              <button class="btn btn--ghost" id="cancelPayment" type="button">Cancelar</button>
+              <button class="btn btn--primary" id="confirmPayment" type="button">Pagar $9.99</button>
+            </div>
+            <p class="payment-modal__status" id="paymentStatus" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
